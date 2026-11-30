@@ -1,6 +1,6 @@
 Name:		grommunio-web
 Version:	5.2
-Release:	2
+Release:	3
 # GitHub no longer attaches a prebuilt release tarball. This is the tag archive.
 Source0:	https://github.com/grommunio/grommunio-web/archive/refs/tags/grommunio-web-%{version}.tar.gz#/grommunio-web-%{version}.tar.gz
 # Production npm tree (terser, postcss, cssnano, html-minifier-terser).
@@ -8,6 +8,9 @@ Source0:	https://github.com/grommunio/grommunio-web/archive/refs/tags/grommunio-
 Source1:	grommunio-web-%{version}-npm.tar.zst
 # Submit upstream together with the mapi-header-php half.
 Patch0:		grommunio-web-configurable-oidc-scope.patch
+# PHP 8.6 throws from shm_attach() when the key does not fit in signed key_t.
+# 0x950412DE does not, and @ does not suppress ValueError, so translations 500.
+Patch1:		grommunio-web-php86-shm-key.patch
 Summary:	Web mail/calendar interface for the Grommunio groupware server
 URL:		https://github.com/grommunio/grommunio-web
 License:	AGPL-3.0
