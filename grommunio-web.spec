@@ -1,6 +1,6 @@
 Name:		grommunio-web
 Version:	5.2
-Release:	4
+Release:	5
 # GitHub no longer attaches a prebuilt release tarball. This is the tag archive.
 Source0:	https://github.com/grommunio/grommunio-web/archive/refs/tags/grommunio-web-%{version}.tar.gz#/grommunio-web-%{version}.tar.gz
 # Production npm tree (terser, postcss, cssnano, html-minifier-terser).
@@ -71,7 +71,9 @@ find . -path ./node_modules -prune -o -type f -print0 | xargs -0 sed -i \
 	-e 's,/var/lib/grommunio-web,/srv/grommunio/web,g'
 
 %build
-make %{?_smp_mflags} deploy
+# GNU make 4.4 on ryzen9-4 aborts with "write error: stdout" when -j32
+# echoes every plugin copy into the mock log pipe. Errors still show.
+make -s %{?_smp_mflags} deploy
 
 %install
 mkdir -p %{buildroot}%{_datadir}/grommunio-web
