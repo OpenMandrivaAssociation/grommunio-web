@@ -1,6 +1,6 @@
 Name:		grommunio-web
 Version:	5.2
-Release:	3
+Release:	4
 # GitHub no longer attaches a prebuilt release tarball. This is the tag archive.
 Source0:	https://github.com/grommunio/grommunio-web/archive/refs/tags/grommunio-web-%{version}.tar.gz#/grommunio-web-%{version}.tar.gz
 # Production npm tree (terser, postcss, cssnano, html-minifier-terser).
@@ -11,6 +11,9 @@ Patch0:		grommunio-web-configurable-oidc-scope.patch
 # PHP 8.6 throws from shm_attach() when the key does not fit in signed key_t.
 # 0x950412DE does not, and @ does not suppress ValueError, so translations 500.
 Patch1:		grommunio-web-php86-shm-key.patch
+# Rumantsch Grischun (rm_CH) and Swiss German (gsw_CH). Not a human review.
+# rm_CH is Alas rm-rumgr from the German catalog. gsw_CH is informal du.
+Patch2:		grommunio-web-rm-gsw.patch
 Summary:	Web mail/calendar interface for the Grommunio groupware server
 URL:		https://github.com/grommunio/grommunio-web
 License:	AGPL-3.0
@@ -37,6 +40,8 @@ Requires:	php-gd
 Requires:	grommunio-mapi-header-php >= 2.4-2
 Requires:	grommunio-admin-api
 Requires:	nginx
+# %post builds gsw_CH.UTF-8 and rm_CH.UTF-8 from the de_CH locale source.
+Requires:	glibc-i18ndata
 
 %description
 grommunio Web is an open-source web application and provides all the familiar
@@ -162,6 +167,18 @@ install -d %{buildroot}%{_prefix}/lib/systemd/system-preset
 cat >%{buildroot}%{_prefix}/lib/systemd/system-preset/50-grommunio-web.preset <<'EOF'
 enable grommunio-web-session-cleanup.timer
 EOF
+
+%post
+# PHP gettext returns before it loads a catalog when setlocale(LC_MESSAGES)
+# rejects the language. These locales are de_CH underneath, so collation and
+# ctype stay Swiss Standard German. The browser UI reads the .mo files itself.
+localedef --no-archive -c -i de_CH -f UTF-8 gsw_CH.UTF-8
+localedef --no-archive -c -i de_CH -f UTF-8 rm_CH.UTF-8
+
+%postun
+if [ "$1" -eq 0 ]; then
+	rm -rf /usr/share/locale/gsw_CH.utf8 /usr/share/locale/rm_CH.utf8
+fi
 
 %files
 %{_datadir}/grommunio-web
